@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ user.hospital_name }} - choose your area</title><link rel="stylesheet" href="/static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head>
+<body>
+<div class="top">
+  <div class="brand"><div class="logo">ED</div><b>ED Queue Assistant</b></div>
+  <span class="hosp">{{ user.hospital_name }}</span>
+  <span class="sp"></span>
+  <span class="pill" id="myShift"></span>
+  <span class="pill">{{ user.full_name }} <span class="role {{ role }}">{{ 'head of ED' if role == 'head' else role }}</span></span>
+  <button class="small" id="themeBtn">Dark mode</button>
+  <a href="/logout"><button class="small">Sign out</button></a>
+</div>
+<div class="offline" id="offline" hidden>Connection to the server lost. Retrying every few seconds.</div>
+<div id="alerts"></div>
+
+<div class="home">
+  <h1>Where are you working?</h1>
+  <p class="mute">Choose an area to see its queue and the staff on shift there.</p>
+  <div class="areas">
+    <button class="area main" id="goMain" type="button">
+      <span class="aname">Main ED</span>
+      <span class="asub">All ESI 1&ndash;2 and flagged patients, and everyone not sent to fast track</span>
+      <span class="astat" id="statMain"></span>
+      <span class="astaff" id="staffMain"></span>
+    </button>
+    <button class="area ft" id="goFT" type="button">
+      <span class="aname">Fast track</span>
+      <span class="asub" id="ftSub">Patients likely to go home without blood tests or scans</span>
+      <span class="astat" id="statFT"></span>
+      <span class="astaff" id="staffFT"></span>
+    </button>
+  </div>
+  <div class="homelinks">
+    <a href="/overview"><button type="button">{{ 'ED overview (head of ED)' if role == 'head' else 'ED overview' }}</button></a>
+    <button type="button" id="endShift" hidden>End my shift</button>
+  </div>
+</div>
+
+<dialog id="shiftDlg"><form method="dialog" id="shiftForm">
+  <h3 style="margin:0 0 6px" id="shiftTitle">Start your shift</h3>
+  <p class="small mute" style="margin:0 0 12px">Your name will show on the board for this area until you end the shift.</p>
+  <div class="row"><label>Shift</label><select id="shiftSel">
+    {% for k, v in shifts.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+  <div class="btns"><button type="button" id="justLook">Just look</button><button class="primary" type="submit">Start shift here</button></div>
+</form></dialog>
+<script>window.APP = {role: {{ role|tojson }}, me: {{ user.id|tojson }}};</script>
+<script src="/static/common.js"></script>
+<script src="/static/home.js"></script>
+</body></html>

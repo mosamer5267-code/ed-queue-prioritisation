@@ -1,0 +1,38 @@
+{
+ "selected_family": "random forest",
+ "selected_params": {
+  "n_estimators": 500,
+  "min_samples_leaf": 10,
+  "max_features": "sqrt",
+  "max_depth": 16,
+  "class_weight": null
+ },
+ "selected_is_current": false,
+ "cv": {
+  "auprc": 0.22579326014036533,
+  "auroc": 0.8370331050950139,
+  "auroc_esi35": 0.7783292719749568
+ },
+ "cutoff": 0.04323824003567328,
+ "test_2022": {
+  "auroc": 0.8232596621433474,
+  "auprc": 0.23904360457791396,
+  "auroc_esi35": 0.7721146010082466,
+  "auroc_esi35_ci": [
+   0.7401882163475536,
+   0.8018515669714363
+  ],
+  "flagged_share": 0.10750386490664764,
+  "flagged_share_ci": [
+   0.09770345435528728,
+   0.11747665410548713
+  ],
+  "caught": 0.33707865168539325,
+  "caught_ci": [
+   0.26841491841491844,
+   0.4083840579710144
+  ],
+  "precision": 0.06637168141592921,
+  "n_flagged": 904
+ }
+}

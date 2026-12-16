@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hospital setup - ED Queue Assistant</title><link rel="stylesheet" href="/static/style.css"><script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head>
+<body><div class="auth"><div class="auth-card">
+  <div class="brand"><div class="logo">ED</div><b>Set up {{ user.hospital_name }}</b></div>
+  <p class="tagline">This is a new hospital. Tell us how many staff are on duty in the emergency department. You will only be asked this once, and you can change it any time from the dashboard.</p>
+  <form id="f">
+    <div class="row"><label>Doctors on duty</label>
+      <div class="stepper"><button type="button" data-t="d" data-s="-1">&minus;</button><input type="number" id="d" min="1" max="200" value="2"><button type="button" data-t="d" data-s="1">+</button></div></div>
+    <div class="row"><label>Nurses on duty</label>
+      <div class="stepper"><button type="button" data-t="n" data-s="-1">&minus;</button><input type="number" id="n" min="1" max="500" value="4"><button type="button" data-t="n" data-s="1">+</button></div></div>
+    <div class="small mute">The number of doctors sets how many patients can be in consultation at the same time, and drives the expected waiting times.</div>
+    <button class="primary" type="submit" style="margin-top:14px">Save and continue</button>
+  </form>
+  <div id="msg"></div>
+  <div class="foot">Signed in as {{ user.full_name }} ({{ user.role }}) &middot; <a href="/logout">Sign out</a></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.stepper button').forEach(b=>b.onclick=()=>{const i=$(b.dataset.t); i.value=Math.max(1,(+i.value||1)+(+b.dataset.s));});
+$('f').onsubmit=async e=>{e.preventDefault();
+  const r=await fetch('/api/hospital/staffing',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doctors:$('d').value,nurses:$('n').value})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){$('msg').innerHTML='<div class="err"></div>';$('msg').firstChild.textContent=d.error||'Error';return;}
+  location='/';};
+</script></body></html>

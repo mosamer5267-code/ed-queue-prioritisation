@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ user.hospital_name }} - {{ 'Fast track' if area == 'ft' else 'Main ED' }}</title><link rel="stylesheet" href="/static/style.css"><script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head>
+<body>
+<div class="top">
+  <div class="brand"><div class="logo">ED</div><b>ED Queue Assistant</b></div>
+  <span class="hosp">{{ user.hospital_name }}</span>
+  <span class="areabadge {{ area }}">{{ 'Fast track' if area == 'ft' else 'Main ED' }}</span>
+  <a href="/"><button class="small" title="Back to the area screen">Change area</button></a>
+  <span class="pill" id="pillDoc" title="Doctors in consultation / doctors on duty"></span>
+  <span class="pill" id="pillNurse"></span>
+  <button class="small" id="editStaff">Edit staffing</button>
+  <a href="/overview"><button class="small">ED overview</button></a>
+  <span class="sp"></span>
+  <label class="chk small" title="Flagged patients are moved up automatically. Untick to require acceptance of each flag."><input type="checkbox" id="auto" checked> Apply flags automatically</label>
+  <label class="chk small" title="Patients likely to go home without blood tests or scans are seen before ordinary ESI 3-5, but anyone ordinary who has waited 30 min goes first. Never ahead of ESI 1-2 or flagged patients."><input type="checkbox" id="quickMode"> Quick-first (30-min guard)</label>
+  <span class="pill">{{ user.full_name }} <span class="role {{ role }}">{{ role }}</span></span>
+  <button class="small" id="themeBtn" title="Switch light / dark">Dark mode</button>
+  <a href="/logout"><button class="small">Sign out</button></a>
+</div>
+<div class="offline" id="offline" hidden>Connection to the server lost. The list below may be out of date; retrying every few seconds.</div>
+<div class="cap" id="cap"></div>
+<div id="alerts"></div>
+
+<main>
+<section>
+{% if role == 'nurse' %}
+  <div class="card o1" {% if area == 'ft' %}hidden{% endif %}>
+    <h2>New patient</h2>
+    <div class="row"><label>Patient name or ID</label><input type="text" id="name" maxlength="80" autocomplete="off"></div>
+    <div class="grid3">
+      <div class="row"><label>Age *</label><input type="number" id="age" min="0" max="120"></div>
+      <div class="row"><label>Sex *</label><select id="sex"><option value="">select</option><option value="F">Female</option><option value="M">Male</option></select></div>
+      <div class="row"><label>ESI level *</label><select id="esi"><option value="">select</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+    </div>
+    <div class="row"><label>Chief-complaint group</label><select id="rfv"><option value="">not chosen</option></select></div>
+    <div class="grid2 row">
+      <label class="chk"><input type="checkbox" id="ambulance"> Arrived by ambulance</label>
+      <label class="chk"><input type="checkbox" id="injury"> Injury-related visit</label>
+    </div>
+    <div class="grid3">
+      <div class="row"><label>Pulse /min</label><input type="number" id="pulse"></div>
+      <div class="row"><label>Resp /min</label><input type="number" id="resp"></div>
+      <div class="row"><label>SpO&#8322; %</label><input type="number" id="popct"></div>
+      <div class="row"><label>Systolic BP</label><input type="number" id="bpsys"></div>
+      <div class="row"><label>Diastolic BP</label><input type="number" id="bpdias"></div>
+      <div class="row"><label>Temp &deg;F</label><input type="number" id="temp" step="0.1"></div>
+    </div>
+    <div class="row" style="max-width:110px"><label>Pain 0&ndash;10</label><input type="number" id="pain" min="0" max="10"></div>
+    <div class="mute small">Leave unmeasured vitals blank. Arrival time is recorded automatically.</div>
+    <div id="rangeWarn"></div>
+    <div class="btns"><button id="checkBtn" type="button">Check risk only</button><button id="addBtn" class="primary" type="button">Add to queue</button></div>
+    <div id="out"></div>
+    <div id="undo"></div>
+  </div>
+  <div class="card o1" id="ftCard" hidden>
+    <h2>Fast-track station</h2>
+    <label class="switch"><input type="checkbox" id="ftStation"> <span><b>I am working in fast track</b><br>
+      <span class="small mute">You call and finish fast-track patients yourself. Untick to go back to triage.</span></span></label>
+    <div id="ftWork" hidden>
+      <div id="myPt"></div>
+      <label class="switch"><input type="checkbox" id="autoNext"> <span><b>Call my next patient automatically</b></span></label>
+      <button class="primary bigcall" id="callBtn">Call next fast-track patient</button>
+      <div class="small mute" id="callInfo"></div>
+      <div id="callMsg"></div>
+    </div>
+  </div>
+{% else %}
+  <div class="card o1">
+    <h2>My patient</h2>
+    <div class="seg2" id="stationSeg" hidden><button type="button" data-s="main">Main ED</button><button type="button" data-s="fasttrack">Fast track</button></div>
+    <div id="myPt"></div>
+    <label class="switch"><input type="checkbox" id="autoNext"> <span><b>Call my next patient automatically</b><br>
+      <span class="small mute">When you finish, or when you are free and someone arrives, the next patient in the queue is given to you. Turns off when you sign out.</span></span></label>
+    <button class="primary bigcall" id="callBtn">Call next patient</button>
+    <div class="small mute" id="callInfo"></div>
+    <div id="callMsg"></div>
+  </div>
+{% endif %}
+  <div class="card"><h2>This shift (last 12 h)</h2><div class="stat" id="stats"></div><p class="mute small" id="statsNote"></p></div>
+  <div class="card"><h2>How well does the flag work?</h2><div class="stat" id="metrics"></div><p class="mute small" id="metricsNote"></p></div>
+  <details class="card"><summary>Demo tools</summary>
+    <div class="btns" style="flex-wrap:wrap;margin-top:10px">
+      <button id="demoBtn" type="button">Add 25 demo patients</button>
+      <button id="clearBtn" type="button">Clear waiting list</button>
+    </div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="truth"> Show which demo patients turned out critical</label>
+    <p class="mute small">Demo patients are de-identified 2022 survey visits, for demonstrations only.</p>
+  </details>
+</section>
+
+<section>
+  <div class="card o2 staffcard"><h2>On shift in {{ 'fast track' if area == 'ft' else 'the main ED' }}</h2><div id="staffOn"></div></div>
+  {% if area == 'ft' %}<div id="ftSlot"></div>{% endif %}
+  <div class="card o2" id="mainCard"><h2>{{ 'Main ED queue (fast-track staff may take ESI 3-5 from here when fast track is empty)' if area == 'ft' else 'Waiting list' }} <span class="mute" id="count"></span></h2><div id="queue"></div>
+    <div class="legend">
+      <span><span class="tag flag">ML FLAG</span> risk in the top 10% of ESI 3&ndash;5. It supports, never replaces, your judgement.</span>
+      <span><span class="tag up">&#9650;2</span> places gained versus plain ESI order</span>
+      <span><span class="tag quick">QUICK</span> likely sent home without blood tests or scans (fast-track candidate)</span>
+      <span><span class="tbar"><i style="width:60%"></i></span> time waited against the target for that ESI level (<span id="tgtList"></span> min); red past target</span>
+      <span>Start-time estimates use assumed average consultation times, not measurements.</span>
+    </div>
+  </div>
+  <div class="card o2" id="ftQueueCard" hidden><h2>Fast-track queue <span class="mute" id="ftCount"></span></h2>
+    <div class="small mute" id="ftInfo"></div><div id="ftQueue"></div></div>
+  <div class="card o3"><h2>In consultation</h2><div id="consult"></div></div>
+  <div class="card"><h2>Recently seen</h2><div id="seen" class="small"></div></div>
+</section>
+</main>
+<div class="site-foot">Thesis prototype. Risk flags support, and never replace, clinical judgement.</div>
+
+<dialog id="staffDlg"><form method="dialog" id="staffForm">
+  <h3 style="margin:0 0 12px">Staffing on duty</h3>
+  <div class="row"><label>Doctors</label><input type="number" id="sd" min="1" max="200"></div>
+  <div class="row"><label>Nurses</label><input type="number" id="sn" min="1" max="500"></div>
+  <fieldset class="ftset"><legend>Fast track</legend>
+    <div class="row"><label>Fast-track staff on duty <span class="mute small">(nurse practitioner or doctor; 0 = no fast track)</span></label><input type="number" id="sf" min="0" max="50"></div>
+    <div class="row"><label>Send to fast track</label><select id="sr">
+      <option value="off">Nobody (fast track off)</option>
+      <option value="esi45">ESI 4-5 patients (usual rule)</option>
+      <option value="quick">Patients labelled QUICK by the model (ESI 3-5)</option></select></div>
+    <p class="small mute">ESI 1-2 and flagged patients always stay in the main ED. Applies to new arrivals; staff can move a waiting patient either way.</p>
+  </fieldset>
+  <div id="staffErr"></div>
+  <div class="btns"><button value="cancel" type="button" id="staffCancel">Cancel</button><button class="primary" type="submit">Save</button></div>
+</form></dialog>
+
+<script>window.APP = {role: {{ role|tojson }}, me: {{ user.id|tojson }}};</script>
+<script>window.APP.area = {{ area|tojson }};</script>
+<script src="/static/common.js"></script>
+<script src="/static/dashboard.js"></script>
+<button class="ai-fab" id="aiFab" aria-controls="aiPanel" aria-expanded="false">&#128172; Assistant</button>
+<aside class="ai-panel" id="aiPanel" hidden aria-label="ED assistant">
+  <div class="ai-head"><b>ED assistant</b><span class="small mute" id="aiMode"></span><span class="sp"></span><button class="small" id="aiClose" aria-label="Close">&times;</button></div>
+  <div class="ai-msgs" id="aiMsgs" aria-live="polite"></div>
+  <div class="ai-chips" id="aiChips"></div>
+  <form class="ai-form" id="aiForm"><input type="text" id="aiIn" placeholder="Ask about the queue, or say what to do" autocomplete="off" maxlength="500"><button class="primary" type="submit">Send</button></form>
+  <div class="small mute ai-foot">Operations only: no diagnosis or treatment advice. Actions run only after you press Confirm.</div>
+</aside>
+<script src="/static/assistant.js"></script>
+</body></html>

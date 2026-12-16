@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ user.hospital_name }} - ED overview</title><link rel="stylesheet" href="/static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head>
+<body>
+<div class="top">
+  <div class="brand"><div class="logo">ED</div><b>ED overview</b></div>
+  <span class="hosp">{{ user.hospital_name }}</span>
+  <span class="pill" id="pillDoc"></span>
+  {% if role != 'head' %}<a href="/"><button class="small">&larr; Working screen</button></a>{% endif %}
+  <button class="small" id="editStaff">Edit staffing</button>
+  <span class="sp"></span>
+  <span class="small mute" id="updated"></span>
+  <span class="pill">{{ user.full_name }} <span class="role {{ role }}">{{ 'head of ED' if role == 'head' else role }}</span></span>
+  <button class="small" id="themeBtn" title="Switch light / dark">Dark mode</button>
+  <a href="/logout"><button class="small">Sign out</button></a>
+</div>
+<div class="offline" id="offline" hidden>Connection to the server lost. Figures may be out of date; retrying every few seconds.</div>
+<div id="alerts"></div>
+
+<div class="ov">
+  <div class="tiles" id="tiles"></div>
+
+  <div class="ovgrid">
+    <div class="card"><h2>Waiting now, by triage level</h2><div id="nowTbl"></div>
+      <p class="mute small">Targets are time from arrival to doctor. They are assumed display targets; set them to your hospital's policy in <code>queue_logic.py</code>.</p></div>
+    <div class="card"><h2>Door to doctor, last <span class="win"></span> h</h2><div id="d2dTbl"></div>
+      <p class="mute small">Median and 90th percentile, for patients a doctor started seeing in the period. The 90th percentile shows the bad tail that an average hides.</p></div>
+  </div>
+
+  <div class="card viz-root">
+    <div class="chartHead"><h2 style="margin:0">Arrivals per hour against doctor capacity, last 24 h</h2>
+      <button class="small" id="tblBtn" aria-pressed="false">Show as table</button></div>
+    <div class="legend2" id="legend"></div>
+    <div id="chart" class="chart"></div>
+    <div id="chartTbl" hidden></div>
+    <p class="mute small" id="capNote"></p>
+  </div>
+
+  <div class="card"><h2>Not measured by this prototype</h2>
+    <p class="small">Boarding (admitted patients waiting for a ward bed), bed occupancy, time-critical pathways (chest pain, stroke, sepsis) and 72-hour returns need data from the hospital information system. They are listed here so the gap is visible, not hidden.</p></div>
+</div>
+<div class="site-foot">Thesis prototype. Risk flags support, and never replace, clinical judgement. Refreshes every 15 seconds.</div>
+
+<dialog id="staffDlg"><form method="dialog" id="staffForm">
+  <h3 style="margin:0 0 12px">Staffing on duty</h3>
+  <div class="row"><label>Doctors</label><input type="number" id="sd" min="1" max="200"></div>
+  <div class="row"><label>Nurses</label><input type="number" id="sn" min="1" max="500"></div>
+  <fieldset class="ftset"><legend>Fast track</legend>
+    <div class="row"><label>Fast-track staff on duty <span class="mute small">(nurse practitioner or doctor; 0 = no fast track)</span></label><input type="number" id="sf" min="0" max="50"></div>
+    <div class="row"><label>Send to fast track</label><select id="sr">
+      <option value="off">Nobody (fast track off)</option>
+      <option value="esi45">ESI 4-5 patients (usual rule)</option>
+      <option value="quick">Patients labelled QUICK by the model (ESI 3-5)</option></select></div>
+    <p class="small mute">ESI 1-2 and flagged patients always stay in the main ED. Applies to new arrivals; staff can move a waiting patient either way.</p>
+  </fieldset>
+  <div id="staffErr"></div>
+  <div class="btns"><button value="cancel" type="button" id="staffCancel">Cancel</button><button class="primary" type="submit">Save</button></div>
+</form></dialog>
+<div class="tip" id="tip" hidden></div>
+<script>window.APP = {role: {{ role|tojson }}, me: {{ user.id|tojson }}};</script>
+<script src="/static/common.js"></script>
+<script src="/static/overview.js"></script>
+<button class="ai-fab" id="aiFab" aria-controls="aiPanel" aria-expanded="false">&#128172; Assistant</button>
+<aside class="ai-panel" id="aiPanel" hidden aria-label="ED assistant">
+  <div class="ai-head"><b>ED assistant</b><span class="small mute" id="aiMode"></span><span class="sp"></span><button class="small" id="aiClose" aria-label="Close">&times;</button></div>
+  <div class="ai-msgs" id="aiMsgs" aria-live="polite"></div>
+  <div class="ai-chips" id="aiChips"></div>
+  <form class="ai-form" id="aiForm"><input type="text" id="aiIn" placeholder="Ask about the queue, or say what to do" autocomplete="off" maxlength="500"><button class="primary" type="submit">Send</button></form>
+  <div class="small mute ai-foot">Operations only: no diagnosis or treatment advice. Actions run only after you press Confirm.</div>
+</aside>
+<script src="/static/assistant.js"></script>
+</body></html>

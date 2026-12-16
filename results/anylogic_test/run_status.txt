@@ -1,0 +1,2 @@
+generated=10263 exited=10263 active=0 events=0
+Measurement window=20160.0..149760.0; current time=150509.9999999716

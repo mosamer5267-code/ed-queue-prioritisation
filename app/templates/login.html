@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in - ED Queue Assistant</title><link rel="stylesheet" href="/static/style.css"><script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head>
+<body><div class="auth"><div class="auth-card">
+  <div class="brand"><div class="logo">ED</div><b>ED Queue Assistant</b></div>
+  <p class="tagline">Triage support for emergency departments</p>
+  <div class="tabs"><button id="tabIn" class="on" type="button">Sign in</button><button id="tabUp" type="button">Create account</button></div>
+
+  <form id="formIn" autocomplete="on">
+    <div class="row"><label for="hIn">Hospital</label><input type="text" id="hIn" placeholder="Hospital name" required></div>
+    <div class="row"><label for="uIn">Username</label><input type="text" id="uIn" autocomplete="username" required></div>
+    <div class="row"><label for="pIn">Password</label><input type="password" id="pIn" autocomplete="current-password" required></div>
+    <button class="primary" type="submit">Sign in</button>
+  </form>
+
+  <form id="formUp" style="display:none" autocomplete="off">
+    <div class="row"><label>I am a</label>
+      <div class="seg"><label><input type="radio" name="role" value="nurse" checked> Nurse</label><label><input type="radio" name="role" value="doctor"> Doctor</label><label style="grid-column:1/-1"><input type="radio" name="role" value="head"> Head of ED (overview only)</label></div></div>
+    <div class="row"><label for="hUp">Hospital</label><input type="text" id="hUp" placeholder="Hospital name" required>
+      <div class="small mute" style="margin-top:4px">If this hospital is new you will be asked for its staffing next.</div></div>
+    <div class="row"><label for="nUp">Full name</label><input type="text" id="nUp" required></div>
+    <div class="grid2">
+      <div class="row"><label for="uUp">Username</label><input type="text" id="uUp" autocomplete="off" required></div>
+      <div class="row"><label for="pUp">Password</label><input type="password" id="pUp" autocomplete="new-password" minlength="6" required></div>
+    </div>
+    <button class="primary" type="submit">Create account</button>
+  </form>
+  <div id="msg"></div>
+  <div class="foot">Thesis prototype &middot; runs locally on this computer</div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+function tab(up){ $('formIn').style.display=up?'none':''; $('formUp').style.display=up?'':'none';
+  $('tabIn').className=up?'':'on'; $('tabUp').className=up?'on':''; $('msg').innerHTML=''; }
+$('tabIn').onclick=()=>tab(false); $('tabUp').onclick=()=>tab(true);
+async function go(url, body){
+  $('msg').innerHTML='';
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){ $('msg').innerHTML='<div class="err"></div>'; $('msg').firstChild.textContent=d.error||'Something went wrong.'; return; }
+  location = d.needs_setup ? '/setup' : '/';
+}
+$('formIn').onsubmit=e=>{e.preventDefault(); go('/api/auth/login',{hospital:$('hIn').value,username:$('uIn').value,password:$('pIn').value});};
+$('formUp').onsubmit=e=>{e.preventDefault(); go('/api/auth/register',{hospital:$('hUp').value,full_name:$('nUp').value,
+  username:$('uUp').value,password:$('pUp').value,role:document.querySelector('input[name=role]:checked').value});};
+</script></body></html>

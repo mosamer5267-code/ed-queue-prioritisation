@@ -1,0 +1,35 @@
+{
+ "train rows (ESI 3-5, 2018-2021)": 38148,
+ "train quick share": 0.4952291076858551,
+ "cutoff": 0.5457237736916593,
+ "oof AUROC (train)": 0.8532177588001367,
+ "oof precision at cutoff": 0.8000229660676351,
+ "oof share labelled quick": 0.4565639089860543,
+ "test rows (ESI 3-5, 2022)": 8024,
+ "test quick share": 0.4709621136590229,
+ "test AUROC ESI 3-5": 0.8582374669263624,
+ "test AUROC ESI 3-5 CI": [
+  0.8468467401725734,
+  0.8688559021086569
+ ],
+ "ESI-only AUROC ESI 3-5": 0.732544178961847,
+ "test AUROC within ESI 3": 0.7949620745195495,
+ "test AUROC within ESI 3 CI": [
+  0.7781257595547798,
+  0.8109848732755253
+ ],
+ "test AUPRC ESI 3-5": 0.8400877019713318,
+ "share labelled quick ESI 3-5": 0.4344466600199402,
+ "share labelled quick ESI 3": 0.14844671647660243,
+ "precision of label (ESI 3-5)": 0.7931726907630522,
+ "precision of label (ESI 3)": 0.7192052980132451,
+ "recall of label (ESI 3-5)": 0.7316750463085472,
+ "recall of label (ESI 3)": 0.3691366417403127,
+ "critical patients labelled quick": 12,
+ "critical patients ESI 3-5": 178,
+ "labelled quick by ESI": {
+  "3": 0.14844671647660243,
+  "4": 0.9307750188111362,
+  "5": 0.9178571428571428
+ }
+}

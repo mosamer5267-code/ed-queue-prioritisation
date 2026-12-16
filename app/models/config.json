@@ -1,0 +1,83 @@
+{
+ "sklearn_version": "1.9.1",
+ "seed": 2026,
+ "features_with_esi": [
+  "age",
+  "female",
+  "ambulance",
+  "injury",
+  "temp",
+  "pulse",
+  "resp",
+  "bpsys",
+  "bpdias",
+  "popct",
+  "pain",
+  "temp_miss",
+  "pulse_miss",
+  "resp_miss",
+  "bpsys_miss",
+  "popct_miss",
+  "pain_miss",
+  "hour",
+  "weekend",
+  "rfv_grp",
+  "esi"
+ ],
+ "features_no_esi": [
+  "age",
+  "female",
+  "ambulance",
+  "injury",
+  "temp",
+  "pulse",
+  "resp",
+  "bpsys",
+  "bpdias",
+  "popct",
+  "pain",
+  "temp_miss",
+  "pulse_miss",
+  "resp_miss",
+  "bpsys_miss",
+  "popct_miss",
+  "pain_miss",
+  "hour",
+  "weekend",
+  "rfv_grp"
+ ],
+ "train_years": "2018-2021",
+ "train_visits": 46988,
+ "train_critical": 1369,
+ "test_visits": 10125,
+ "cv_esi": {
+  "auprc": 0.2229129237227114,
+  "auroc": 0.8363036216488104
+ },
+ "cv_noesi": {
+  "auprc": 0.16537526056463292,
+  "auroc": 0.8166314908162634
+ },
+ "flag_cutoff": 0.043803268314159295,
+ "test_2022": {
+  "auroc": 0.8247531995331857,
+  "auprc": 0.23908214643420114,
+  "auroc_esi35": 0.7767620082477997,
+  "auroc_noesi": 0.7867878510471552,
+  "auprc_noesi": 0.1956322685952758,
+  "esi_only_auroc_esi35": 0.6481382386947673,
+  "flagged_share_of_esi35": 0.10750386490664764,
+  "flagged_share_ci": [
+   0.09841810673143017,
+   0.11688651976522299
+  ],
+  "critical_esi35_caught": 0.34831460674157305,
+  "caught_ci": [
+   0.27614897793420873,
+   0.42743764000726525
+  ],
+  "n_critical_esi35": 178,
+  "n_flagged": 904,
+  "precision_of_flag": 0.06858407079646017
+ }
+}

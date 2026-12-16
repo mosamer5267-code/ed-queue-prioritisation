@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+# local app data: database and the session key the app creates on first run
+app/data/*
+!app/data/.gitkeep
+# raw NHAMCS files and intermediate files (download them yourself, see README)
+work/
+*.sav
+*.sas7bdat
+*.dta
