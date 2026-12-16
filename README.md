@@ -15,6 +15,7 @@ It has three parts:
 |---|---|
 | `app/` | The web app (nurse, doctor and head-of-ED screens) with the trained models |
 | `analysis/` | The scripts that clean the data, train the models and run the queue simulations |
+| `model/` | **The trained model on its own, ready to use in your own app** (see `model/README.md`) |
 | `results/` | The result files used in the thesis tables |
 
 ## How to run the web app
