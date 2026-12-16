@@ -33,7 +33,7 @@ from rapidq_model import RapidQModel
 model = RapidQModel()
 result = model.predict({"age": 71, "sex": "female", "esi": 3, "pulse": 118, "popct": 91})
 print(result)
-# {'risk': 0.21, 'flag': True, 'quick_probability': 0.07, 'quick': False, 'risk_without_esi': 0.28}
+# {'risk_without_esi': 0.1, 'risk': 0.08, 'flag': True, 'quick_probability': 0.24, 'quick': False}  (rounded)
 ```
 
 See `example.py` for a full patient.
