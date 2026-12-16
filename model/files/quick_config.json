@@ -1,0 +1,18 @@
+{
+ "cutoff": 0.5457237736916593,
+ "definition": "Sent home with no blood test and no CT, MRI, ultrasound or other advanced imaging (X-ray, urine dipstick, swabs, ECG allowed).",
+ "train": "NHAMCS 2018-2021 ESI 3-5 visits",
+ "test": "NHAMCS 2022 ESI 3-5 visits",
+ "test_auroc_esi35": 0.8582374669263624,
+ "test_auroc_esi35_ci": [
+  0.8468467401725734,
+  0.8688559021086569
+ ],
+ "esi_only_auroc_esi35": 0.732544178961847,
+ "test_auroc_esi3": 0.7949620745195495,
+ "precision_esi35": 0.7931726907630522,
+ "precision_esi3": 0.7192052980132451,
+ "labelled_share_esi35": 0.4344466600199402,
+ "labelled_share_esi3": 0.14844671647660243,
+ "guard_min": 30
+}
