@@ -2,15 +2,14 @@ import os, sys, numpy as np, pandas as pd, json
 RANGES = {"temp": (90, 108), "pulse": (20, 250), "resp": (4, 70), "bpsys": (40, 260), "bpdias": (20, 180), "popct": (50, 100), "pain": (0, 10)}
 MISSING_FLAGS = ["temp", "pulse", "resp", "bpsys", "popct", "pain"]
 NEEDED = ["IMMEDR","ARRTIME","HOSPCODE","PATWT","AGE","SEX","ARREMS","INJURY","TEMPF","PULSE","RESPR","BPSYS","BPDIAS","POPCT","PAINSCALE","VDAYR","RFV1","RFV13D","ADMIT","DIEDED"]
-SRC = {2018:"work/nhamcs_new/z2018/ED2018-stata.dta", 2019:"work/nhamcs_new/z2019/ED2019-stata.dta", 2020:"work/nhamcs_new/z2020/ed2020-stata.dta"}
-CACHE = {2021:"work/nb/full_out/_cache_ED_2021_Redownload.xlsx.pkl", 2022:"work/nb/full_out/_cache_ED_2022_Complete.xlsx.pkl"}
+# Put the Stata files of the NHAMCS ED public-use data in the data/ folder as ED2018.dta ... ED2022.dta (see README).
+SRC = {y: f"data/ED{y}.dta" for y in (2018, 2019, 2020, 2021, 2022)}
 def load(y):
-    if y in SRC:
-        d = pd.read_stata(SRC[y], convert_categoricals=False)
-        d = d[[c for c in NEEDED if c in d.columns]].copy()
-        if "RFV13D" not in d.columns: d["RFV13D"] = d["RFV1"] // 10   # 2018 has only RFV1; relation checked on 2019/2020
-        return d
-    return pd.read_pickle(CACHE[y])
+    d = pd.read_stata(SRC[y], convert_categoricals=False)
+    d.columns = [c.upper() for c in d.columns]
+    d = d[[c for c in NEEDED if c in d.columns]].copy()
+    if "RFV13D" not in d.columns: d["RFV13D"] = d["RFV1"] // 10   # 2018 has only RFV1; relation checked on 2019/2020
+    return d
 def rng_missing(s, lo, hi):
     s = pd.to_numeric(s, errors="coerce"); return s.where((s >= lo) & (s <= hi))
 def clean(raw, year, log, vitlog):

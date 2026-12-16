@@ -6,7 +6,9 @@ venv/
 # local app data: database and the session key the app creates on first run
 app/data/*
 !app/data/.gitkeep
-# raw NHAMCS files and intermediate files (download them yourself, see README)
+# raw NHAMCS files and intermediate files (download them yourself, see data/README.md)
+data/*
+!data/README.md
 work/
 *.sav
 *.sas7bdat

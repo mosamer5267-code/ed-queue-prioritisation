@@ -1,20 +1,25 @@
-# Machine Learning-Based Prediction of Emergency Department Admission Surges
+# ED Queue Prioritisation with Machine Learning (RAPID-Q)
 
-Code for the bachelor thesis of **Moustafa Amer** (13001482), Business Informatics, German International University (GIU),
-supervised by Dr. Mona Ali and Dr. Mohamed Gabr.
+Bachelor thesis project by **Moustafa Amer** (13001482), Business Informatics, German International University (GIU).
+Supervisors: **Dr. Mona Ali** and **Dr. Mohamed Gabr**.
 
-The project builds **RAPID-Q (Risk-Aware Prioritisation with Intelligent Dispatch)**: machine-learning models that use
-data available at triage to change the order of the ED waiting room, tested in a discrete-event simulation and built into
-a working web prototype.
+## What is this?
 
-| Contribution | What it is | Code |
-|---|---|---|
-| C1 | Random-forest risk flag for ESI 3-5 patients at high risk of a critical outcome | `app/train4.py`, `app/edml.py`, `analysis/risk_model/` |
-| C2 | Protected-promote queue rule (flagged patients move up, never ahead of ESI 1-2) | `app/queue_logic.py`, `analysis/simulation/` |
-| C3 | QUICK model (home without tests), quick-first with a 30-minute guard, fast-track routing | `analysis/quick_fasttrack/`, `app/queue_logic.py` |
-| C4 | Flask web prototype: areas and shifts, automatic call-next, head-of-ED overview, AI assistant | `app/` |
+In an emergency department, a nurse gives every patient a triage level (ESI 1 to 5) and patients are seen in that order.
+Sometimes a patient gets a level that is too low and waits too long. This project uses machine learning to spot those
+patients and move them up the queue safely.
 
-## Run the prototype
+It has three parts:
+
+| Folder | What is inside |
+|---|---|
+| `app/` | The web app (nurse, doctor and head-of-ED screens) with the trained models |
+| `analysis/` | The scripts that clean the data, train the models and run the queue simulations |
+| `results/` | The result files used in the thesis tables |
+
+## How to run the web app
+
+You need Python 3.10 or newer.
 
 ```
 cd app
@@ -22,27 +27,34 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Then open http://127.0.0.1:5000. On Windows you can also double-click `run.bat`. The trained models are included in
-`app/models/`; they load only with the scikit-learn version pinned in `requirements.txt`. The tests run with
-`python tests_app.py` (143 checks). See `app/README.md` for accounts, settings and the optional assistant
-(set the environment variable `ANTHROPIC_API_KEY`; never commit a key).
+Then open **http://127.0.0.1:5000** in your browser. On Windows you can also just double-click `run.bat`.
+The first time, the app asks you to create a hospital and an account.
 
-## Reproduce the analysis
+## The data
 
-The data are the public-use ED files of the National Hospital Ambulatory Medical Care Survey (NHAMCS) 2018-2022 from the
-US National Center for Health Statistics. They are not included here; download them from the NCHS website and put them
-in `work/`. Run the scripts from the repository root in this order:
+The models were trained on the **National Hospital Ambulatory Medical Care Survey (NHAMCS)**, emergency department
+files 2018 to 2022.
 
-1. `analysis/data_prep/prep.py` - clean the five years with the same rules (writes `work/multi/out/frames.pkl`)
-2. `analysis/risk_model/compare.py` and `app/train4.py` - compare models and train the risk model (C1)
-3. `analysis/simulation/ed_sim_multi.py` - queue-rule simulation (C2)
-4. `analysis/quick_fasttrack/` - `prep_quick.py`, `train_quick.py`, `sim_quick.py`, `sim_fasttrack.py` (C3)
-5. `analysis/tuning/` - fine-tuning check (`tune.py`, `sim_tuned.py`) and the comparison with the AnyLogic test (`cmp_anylogic.py`)
+- **Owner:** the National Center for Health Statistics (NCHS), part of the US Centers for Disease Control and
+  Prevention (CDC).
+- **About the survey:** https://www.cdc.gov/nchs/nhamcs/
+- **Documentation by year:** https://www.cdc.gov/nchs/nhamcs/documentation/index.html
+- **Download the data files (Stata format, used here):** https://ftp.cdc.gov/pub/Health_Statistics/NCHS/dataset_documentation/nhamcs/stata/
+- **Other formats:** https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Datasets/NHAMCS/
 
-Every script uses the random seed 2026. The result files used in the thesis tables are in `results/`.
+The data are free and public, but they are **not included in this repository**. NCHS asks every user to use the data
+only for statistical analysis and never to try to identify a person or a hospital. See `data/README.md` for which files
+to download and where to put them.
 
-## Disclaimer
+## How to repeat the analysis (optional)
 
-This is a research prototype. It is **not validated for clinical use** and must not be used to make decisions about real
-patients. The data are US survey data; results show whether the idea is worth testing locally, not what it will achieve
-in a given hospital.
+1. Download the five data files and put them in `data/` (see `data/README.md`).
+2. Run the scripts from this main folder, in this order:
+   - `python analysis/data_prep/prep.py` - cleans the data
+   - `python app/train4.py` - trains the risk model
+   - `python analysis/simulation/ed_sim_multi.py` - tests the queue rules
+   - the scripts in `analysis/quick_fasttrack/` - the QUICK model and fast track
+
+## Important
+
+This is a student research prototype. It is **not approved for clinical use** and must not be used for real patients.
