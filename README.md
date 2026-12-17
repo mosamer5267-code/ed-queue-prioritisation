@@ -1,4 +1,4 @@
-# ED Queue Prioritisation with Machine Learning (RAPID-Q)
+# Machine Learning-Based Prediction of Emergency Department Admission Surges: Risk-Aware Queue Prioritisation of Under-Triaged Patients (RAPID-Q)
 
 Bachelor thesis project by **Moustafa Amer** (13001482), Business Informatics, German International University (GIU).
 Supervisors: **Dr. Mona Ali** and **Dr. Mohamed Gabr**.
@@ -54,6 +54,7 @@ to download and where to put them.
    - `python analysis/data_prep/prep.py` - cleans the data
    - `python app/train4.py` - trains the risk model
    - `python analysis/simulation/ed_sim_multi.py` - tests the queue rules
+   - `python analysis/simulation/sim_oos.py` - checks the queue rule on 2018-2020 patients not used to choose it
    - the scripts in `analysis/quick_fasttrack/` - the QUICK model and fast track
 
 ## Important
