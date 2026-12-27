@@ -42,7 +42,7 @@ FT_ROUTING = ("off", "esi45", "quick")
 
 
 def ft_route(esi, flag, quick, routing):
-    """Stream at registration. ESI 1-2 and ML-flagged patients always stay in the main ED.
+    """Stream at registration. ESI 1-2 and risk-flagged patients always stay in the main ED.
     esi45: ESI 4-5 go to fast track (the usual rule). quick: patients with the QUICK label go (ESI 3-5)."""
     if routing == "off" or esi is None or esi < 3 or flag:
         return "main"
@@ -116,7 +116,7 @@ def reason(p, auto_apply, moved_up, quick_mode=False, now=None):
     if is_promoted(p, auto_apply):
         how = "accepted by staff" if p["flag_status"] == "accepted" else "applied automatically"
         gain = f", {moved_up} place{'s' if moved_up != 1 else ''} ahead of plain ESI order" if moved_up > 0 else ""
-        return f"Moved up: ML flag (risk in the top 10% of ESI 3-5), {how}{gain}. Still behind every ESI 1-2 patient."
+        return f"Moved up: risk flag (risk in the top 10% of ESI 3-5), {how}{gain}. Still behind every ESI 1-2 patient."
     qp = quick_priority(p, auto_apply, quick_mode, now)
     if qp == QUICK_LEVEL:
         return ("Quick-first: likely sent home without blood tests or scans, so seen ahead of ordinary ESI 3-5. "

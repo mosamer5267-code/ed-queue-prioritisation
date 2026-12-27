@@ -200,7 +200,7 @@ r = ask(ac,"call next patient"); ok(not r["action"] and "can't" in r["reply"], "
 r = ask(ac,"ED-0001 left"); ok(r["action"]["name"] == "mark_left", "offline: mark left proposed")
 r = ask(ad,"finish"); x = P(ad,"/api/assistant/confirm",{"token":r["action"]["token"],"confirm":True}).get_json(); ok("Finished ED-0002" in x["message"], "finish via assistant")
 r = ask(ad,"door to doctor today?"); ok("door-to-doctor median" in r["reply"], "offline: KPIs")
-r = ask(ad,"how accurate is the flag"); ok("ML flag" in r["reply"], "offline: model info")
+r = ask(ad,"how accurate is the flag"); ok("Risk flag" in r["reply"], "offline: model info")
 h_ = client(); P(h_,"/api/auth/register",{"hospital":"AI Clinic","full_name":"Head","username":"head_ai","password":"secret1","role":"head"})
 r = ask(h_,"finish"); ok(not r["action"], "head cannot propose actions")
 

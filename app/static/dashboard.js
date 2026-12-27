@@ -2,7 +2,7 @@
 const pc = v => v >= 99.5 ? '>99' : v.toFixed(0);
 const ROLE = window.APP.role, ME = window.APP.me;
 const AREA = window.APP.area || 'main';
-let FTON = false, RFV = {}, ST = null, RANGES = {}, TARGETS = {}, LAST_ADDED = null, RANGE_OK_KEY = null;
+let FTON = false, RFV = {}, ST = null, RANGES = {}, TARGETS = {}, LAST_ADDED = null, RANGE_OK_KEY = null, WARN = {}, WARN_SOURCES = "";
 
 /* ---------------- header + capacity */
 function renderCap(s) {
@@ -45,7 +45,7 @@ function targetBar(p) {
     <div class="small ${p.over_target ? 'over' : 'mute'}">${p.over_target ? 'past' : 'target'} ${p.target_min} min</div>`;
 }
 function waitRow(p, truth) {
-  const flagTag = p.flag ? (p.flag_status === 'dismissed' ? '<span class="tag dis">flag dismissed</span>' : `<span class="tag flag">ML FLAG${p.flag_status === 'accepted' ? ' &#10003;' : ''}</span>`) : '';
+  const flagTag = p.flag ? (p.flag_status === 'dismissed' ? '<span class="tag dis">flag dismissed</span>' : `<span class="tag flag">RISK FLAG${p.flag_status === 'accepted' ? ' &#10003;' : ''}</span>`) : '';
   const up = p.moved_up > 0 ? `<span class="tag up" title="Places gained versus plain ESI order">&#9650;${p.moved_up}</span>` : '';
   const t = (truth && p.demo_truth) ? '<span class="tag truth">turned out critical</span>' : '';
   const qk = p.quick ? `<span class="tag quick" title="Likely sent home without blood tests or scans">QUICK${p.quick_first ? ' &#9650;' : ''}</span>` : '';
@@ -181,16 +181,31 @@ function outOfRange(f) {
   return bad;
 }
 function showResult(res) {
-  let h = '';
-  const nb = res.notable.length ? `<div class="small mute">Notable inputs: ${res.notable.map(esc).join(', ')}</div>` : '';
-  if (res.risk !== null && res.esi >= 3)
-    h += `<div><b>${res.flag ? '<span class="tag flag">ML FLAG</span> Top 10% risk among ESI 3&ndash;5' : 'Not flagged'}</b></div>
-          <div>Higher risk than ${pc(res.pct)}% of ESI 3&ndash;5 patients in the training data (a flag needs 90%).</div>`;
-  else if (res.risk !== null) h += `<div><b>ESI ${res.esi}: seen first</b></div><div class="mute small">Flags only apply to ESI 3&ndash;5.</div>`;
+  let h = '<div class="rhead">RAPID-Q scoring module</div>';
+  if (res.risk !== null && res.esi >= 3) {
+    const p = Math.max(0, Math.min(100, res.pct));
+    h += `<div class="rrow"><span class="rlab">Risk flag</span><span>${res.flag ? '<span class="tag flag">RISK FLAG</span> <b>Top 10% risk among ESI 3&ndash;5</b>' : '<b>Not flagged</b>'}</span></div>
+          <div class="meter" title="Risk percentile among ESI 3-5 patients"><i style="width:${p}%"></i><s style="left:90%"></s></div>
+          <div class="small">Higher risk than <b>${pc(res.pct)}%</b> of ESI 3&ndash;5 patients in the training data. A flag needs 90% (the line).</div>`;
+  } else if (res.risk !== null) h += `<div class="rrow"><span class="rlab">Risk flag</span><b>ESI ${res.esi}: always seen first</b></div><div class="mute small">Flags only apply to ESI 3&ndash;5.</div>`;
   if (res.esi >= 3 && res.pquick != null)
-    h += `<div style="margin-top:6px">${res.quick ? '<span class="tag quick">QUICK</span> Likely sent home without blood tests or scans: fast-track candidate.' : 'Not labelled quick: may need tests or admission.'}</div>`;
-  h += `<div class="${res.risk !== null ? 'small mute' : ''}" style="margin-top:6px">Estimate without ESI: higher risk than ${pc(res.pct_noesi)}% of patients in the training data.</div>${nb}`;
+    h += `<div class="rrow"><span class="rlab">QUICK label</span><span>${res.quick ? '<span class="tag quick">QUICK</span> Likely home without blood tests or scans: fast-track candidate.' : 'Not labelled QUICK: may need tests or admission.'}</span></div>`;
+  if (res.notable.length)
+    h += `<div class="rrow start"><span class="rlab">Warning signs</span><span class="chips">${res.notable.map(n => `<span class="vchip">${esc(n)}</span>`).join('')}</span></div>
+          <div class="small mute">Warning limits from the ${esc(WARN_SOURCES)}. They explain the result; they are not the model's rule.</div>`;
+  h += `<div class="small mute" style="margin-top:6px">Estimate without ESI: higher risk than ${pc(res.pct_noesi)}% of patients in the training data.</div>`;
   $('out').innerHTML = `<div class="result ${res.flag ? 'flag' : ''}">${h}</div>` + res.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join('');
+}
+function warnCheck() {
+  const hits = [];
+  for (const k of ['pulse', 'resp', 'popct', 'bpsys', 'temp', 'pain']) {
+    const w = WARN[k], el = $(k); if (!w || !el) continue;
+    const v = el.value, x = +v;
+    const past = v !== '' && isFinite(x) && (('gt' in w && x > w.gt) || ('ge' in w && x >= w.ge) || ('lt' in w && x < w.lt) || ('le' in w && x <= w.le));
+    el.classList.toggle('alertv', past);
+    if (past) hits.push(`${VLABEL[k] || k} ${v}`);
+  }
+  if ($('vitalHint')) $('vitalHint').innerHTML = hits.length ? `<span class="vwarn">&#9888; Past warning limits: ${hits.map(esc).join(', ')}</span>` : '';
 }
 function showErr(m) { $('out').innerHTML = '<div class="err"></div>'; $('out').firstChild.textContent = m; }
 async function checkRisk() { outOfRange(formData()); const {ok, data} = await api('/api/score', 'POST', formData()); ok ? showResult(data) : showErr(data.error); }
@@ -208,7 +223,7 @@ async function addPatient() {
   showResult(data.result);
   LAST_ADDED = {id: data.id, label: f.name || 'patient'};
   $('undo').innerHTML = `<div class="undo">Added ${esc(LAST_ADDED.label)}. <button class="small" onclick="undoAdd()">Undo</button></div>`;
-  FIELDS.forEach(k => { $(k).value = ''; $(k).classList.remove('bad'); }); $('sex').value = ''; $('rfv').value = ''; $('ambulance').checked = false; $('injury').checked = false;
+  FIELDS.forEach(k => { $(k).value = ''; $(k).classList.remove('bad', 'alertv'); }); warnCheck(); $('sex').value = ''; $('rfv').value = ''; $('ambulance').checked = false; $('injury').checked = false;
   $('name').focus();
   refresh();
 }
@@ -225,21 +240,21 @@ async function undoAdd() {
   if (AREA === 'ft' && $('ftSlot')) { $('ftSlot').replaceWith($('ftQueueCard')); $('mainCard').classList.add('dim'); }
   if (AREA === 'ft' && ROLE === 'nurse') $('ftCard').classList.add('o1');
   const c = await api('/api/config');
-  RANGES = c.data.ranges || {}; TARGETS = c.data.target_min || {};
+  RANGES = c.data.ranges || {}; TARGETS = c.data.target_min || {}; WARN = c.data.warn || {}; WARN_SOURCES = c.data.warn_sources || '';
   $('tgtList').textContent = [2, 3, 4, 5].map(e => `ESI ${e}: ${TARGETS[e]}`).join(', ');
   c.data.rfv.forEach(o => { RFV[o.value] = o.label; if ($('rfv')) { const e = document.createElement('option'); e.value = o.value; e.textContent = o.label; $('rfv').appendChild(e); } });
   const m = c.data.metrics;
   $('metrics').innerHTML =
-    `<div><b>${(m.caught * 100).toFixed(0)}%</b><span class="mute small">of critical ESI 3&ndash;5 patients flagged<br>(95% CI ${(m.caught_ci[0] * 100).toFixed(0)}&ndash;${(m.caught_ci[1] * 100).toFixed(0)}%)</span></div>
+    `<div><b>${(m.caught * 100).toFixed(1)}%</b><span class="mute small">of critical ESI 3&ndash;5 patients flagged<br>(95% CI ${(m.caught_ci[0] * 100).toFixed(1)}&ndash;${(m.caught_ci[1] * 100).toFixed(1)}%)</span></div>
      <div><b>${(m.flagged_share * 100).toFixed(1)}%</b><span class="mute small">of ESI 3&ndash;5 patients flagged</span></div>
      <div><b>${(m.precision * 100).toFixed(1)}%</b><span class="mute small">of flagged turn out critical</span></div>`;
-  $('metricsNote').innerHTML = `Held-out 2022 national survey data. Within ESI 3&ndash;5 the model ranks critical patients with AUROC ${m.auroc_esi35.toFixed(2)} versus ${m.esi_only_auroc_esi35.toFixed(2)} for the ESI level alone. Most flagged patients are <b>not</b> critical: a flag means "look again".`;
+  $('metricsNote').innerHTML = `Held-out 2022 national survey data. Within ESI 3&ndash;5 the scoring module ranks critical patients with AUROC ${m.auroc_esi35.toFixed(3)} versus ${m.esi_only_auroc_esi35.toFixed(3)} for the ESI level alone. Most flagged patients are <b>not</b> critical: a flag means "look again".`;
 
   if ($('ftStation')) $('ftStation').onchange = () => setStation($('ftStation').checked ? 'fasttrack' : 'main');
   if ($('stationSeg')) $('stationSeg').querySelectorAll('button').forEach(b => b.onclick = () => setStation(b.dataset.s));
   if (ROLE === 'nurse') {
     $('checkBtn').onclick = checkRisk; $('addBtn').onclick = addPatient;
-    ['pulse', 'resp', 'popct', 'bpsys', 'bpdias', 'temp', 'pain'].forEach(k => { $(k).inputMode = 'decimal'; $(k).oninput = () => { outOfRange(formData()); RANGE_OK_KEY = null; $('addBtn').textContent = 'Add to queue'; $('rangeWarn').innerHTML = ''; }; });
+    ['pulse', 'resp', 'popct', 'bpsys', 'bpdias', 'temp', 'pain'].forEach(k => { $(k).inputMode = 'decimal'; $(k).oninput = () => { outOfRange(formData()); warnCheck(); RANGE_OK_KEY = null; $('addBtn').textContent = 'Add to queue'; $('rangeWarn').innerHTML = ''; }; });
     $('age').inputMode = 'numeric';
   }
   $('callBtn').onclick = async () => {

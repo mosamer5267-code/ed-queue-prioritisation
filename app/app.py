@@ -394,6 +394,8 @@ def api_config():
                     "flagged_share": t["flagged_share_of_esi35"], "precision": t["precision_of_flag"]},
         "service_min": QL.SERVICE_MIN, "target_min": QL.TARGET_MIN, "quick": S.QCFG, "guard_min": QL.GUARD_MIN,
         "ranges": {k: list(v) for k, v in RANGES.items()},
+        "warn": {k: {kk: vv for kk, vv in w.items() if kk in ("gt", "ge", "lt", "le", "src")} for k, w in S.WARN.items()},
+        "warn_sources": S.WARN_SOURCES,
     })
 
 
@@ -880,7 +882,7 @@ def do_action(db, u, name, args):
         return False, f"No waiting patient {args.get('code')}."
     if name in ("accept_flag", "dismiss_flag"):
         if not p["flag"]:
-            return False, f"{p['code']} has no ML flag."
+            return False, f"{p['code']} has no risk flag."
         db.execute("UPDATE patients SET flag_status=? WHERE id=?", ("accepted" if name == "accept_flag" else "dismissed", p["id"])); db.commit()
         return True, f"Flag {'accepted' if name == 'accept_flag' else 'dismissed'} for {p['code']}."
     if name == "mark_left":

@@ -16,7 +16,7 @@ function renderTiles(o) {
     tile(`${c.busy}/${c.doctors}`, 'doctors busy', `${(c.waiting / Math.max(c.doctors, 1)).toFixed(1)} waiting per doctor`),
     tile(dur(all.median), 'median door to doctor', `90th percentile ${dur(all.p90)} &middot; n=${all.n}`),
     tile(`${o.lwbs_pct}%`, 'left without being seen', `${o.lwbs} of ${o.arrivals} arrivals`, o.lwbs ? 'warnt' : ''),
-    tile(f.raised, 'ML flags raised', `${f.share_of_esi35}% of ESI 3&ndash;5 &middot; ${f.accepted} accepted, ${f.dismissed} dismissed, ${f.pending} open` +
+    tile(f.raised, 'Risk flags raised', `${f.share_of_esi35}% of ESI 3&ndash;5 &middot; ${f.accepted} accepted, ${f.dismissed} dismissed, ${f.pending} open` +
       (decided ? ` &middot; dismiss rate ${Math.round(100 * f.dismissed / decided)}%` : '')),
     tile(o.fast_track.on ? o.fast_track.waiting : 'off', 'fast-track queue', o.fast_track.on ? `${o.fast_track.busy}/${o.fast_track.staff} staff busy &middot; longest ${o.fast_track.longest == null ? '-' : dur(o.fast_track.longest)} &middot; routing ${({esi45: 'ESI 4-5', quick: 'QUICK'})[o.fast_track.routing] || 'off'}` : 'set staff and routing in Edit staffing'),
     tile(f.quick, 'labelled QUICK', `fast-track candidates &middot; quick-first ${f.quick_mode ? '<b>on</b> (30-min guard)' : 'off'}`),

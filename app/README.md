@@ -1,4 +1,4 @@
-# ED Queue Assistant (thesis prototype)
+# ED Queue Assistant (RAPID-Q thesis prototype, version 6)
 
 A small multi-user web app for an emergency department. Runs only on your computer at http://127.0.0.1:5000.
 Risk flags support, and never replace, clinical judgement. Not validated for clinical use.
@@ -15,6 +15,21 @@ The risk model in `models/` is the thesis main model: random forest trained on N
 flags 10.8% of ESI 3-5 patients and caught 34.8% of the critical ones (95% CI 27.6-42.7%).
 
 To run from VS Code: open this folder, open a terminal, run `pip install -r requirements.txt`, then `python app.py`.
+
+## Version 6 (December 2026)
+- **New look:** cleaner layout, a two-row top bar, a registration form in three numbered steps (patient, arrival,
+  vital signs) and a clearer result card. Three colour themes: Teal (default), Night (dark) and Sand (warm);
+  switch with the **Theme** button.
+- **One RAPID-Q scoring module, two outputs:** the risk flag and the QUICK label are shown together on the result card.
+  "ML flag" is now called **risk flag** everywhere.
+- **Warning limits match the thesis and its sources:** pulse above 100 or 50 and below, breathing rate above 20 or
+  8 and below, SpO2 below 92%, systolic BP 100 and below or above 180, temperature 100.4 F and above or below 96.8 F,
+  pain 7/10 and above, and arrival by ambulance (ESI handbook, SIRS, qSOFA, ACC/AHA, NEWS2). Age is no longer shown as
+  a reason. Values past a limit are outlined in amber while typing. These limits explain the flag; they are not the
+  model's rule.
+- **Flag performance** is shown with the thesis figures: 34.8% of critical ESI 3-5 patients caught (95% CI 27.6-42.7%),
+  10.8% flagged, 6.9% of flagged critical, AUROC 0.777 versus 0.648 for ESI alone.
+- The model files are unchanged. All 143 automated checks pass (`python tests_app.py`).
 
 ## How it works
 1. **Sign in / Create account.** Enter hospital, username, password. Create an account as Nurse or Doctor.

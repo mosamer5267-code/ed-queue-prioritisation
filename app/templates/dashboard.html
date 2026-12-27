@@ -7,16 +7,19 @@
   <span class="hosp">{{ user.hospital_name }}</span>
   <span class="areabadge {{ area }}">{{ 'Fast track' if area == 'ft' else 'Main ED' }}</span>
   <a href="/"><button class="small" title="Back to the area screen">Change area</button></a>
+  <span class="sp"></span>
+  <span class="pill">{{ user.full_name }} <span class="role {{ role }}">{{ role }}</span></span>
+  <button class="small" id="themeBtn" title="Change the colour theme">Theme</button>
+  <a href="/logout"><button class="small">Sign out</button></a>
+</div>
+<div class="subbar">
   <span class="pill" id="pillDoc" title="Doctors in consultation / doctors on duty"></span>
   <span class="pill" id="pillNurse"></span>
   <button class="small" id="editStaff">Edit staffing</button>
   <a href="/overview"><button class="small">ED overview</button></a>
   <span class="sp"></span>
-  <label class="chk small" title="Flagged patients are moved up automatically. Untick to require acceptance of each flag."><input type="checkbox" id="auto" checked> Apply flags automatically</label>
-  <label class="chk small" title="Patients likely to go home without blood tests or scans are seen before ordinary ESI 3-5, but anyone ordinary who has waited 30 min goes first. Never ahead of ESI 1-2 or flagged patients."><input type="checkbox" id="quickMode"> Quick-first (30-min guard)</label>
-  <span class="pill">{{ user.full_name }} <span class="role {{ role }}">{{ role }}</span></span>
-  <button class="small" id="themeBtn" title="Switch light / dark">Dark mode</button>
-  <a href="/logout"><button class="small">Sign out</button></a>
+  <label class="chk small toggle" title="Flagged patients are moved up automatically. Untick to require acceptance of each flag."><input type="checkbox" id="auto" checked> Apply flags automatically</label>
+  <label class="chk small toggle" title="Patients likely to go home without blood tests or scans are seen before ordinary ESI 3-5, but anyone ordinary who has waited 30 min goes first. Never ahead of ESI 1-2 or flagged patients."><input type="checkbox" id="quickMode"> Quick-first (30-min guard)</label>
 </div>
 <div class="offline" id="offline" hidden>Connection to the server lost. The list below may be out of date; retrying every few seconds.</div>
 <div class="cap" id="cap"></div>
@@ -26,28 +29,32 @@
 <section>
 {% if role == 'nurse' %}
   <div class="card o1" {% if area == 'ft' %}hidden{% endif %}>
-    <h2>New patient</h2>
-    <div class="row"><label>Patient name or ID</label><input type="text" id="name" maxlength="80" autocomplete="off"></div>
+    <h2>Register a patient</h2>
+    <div class="fsec"><span class="num">1</span> Patient</div>
+    <div class="row"><label for="name">Patient name or ID</label><input type="text" id="name" maxlength="80" autocomplete="off" placeholder="e.g. Demo 01"></div>
     <div class="grid3">
-      <div class="row"><label>Age *</label><input type="number" id="age" min="0" max="120"></div>
-      <div class="row"><label>Sex *</label><select id="sex"><option value="">select</option><option value="F">Female</option><option value="M">Male</option></select></div>
-      <div class="row"><label>ESI level *</label><select id="esi"><option value="">select</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div class="row"><label for="age">Age <i>*</i></label><input type="number" id="age" min="0" max="120" placeholder="years"></div>
+      <div class="row"><label for="sex">Sex <i>*</i></label><select id="sex"><option value="">select</option><option value="F">Female</option><option value="M">Male</option></select></div>
+      <div class="row"><label for="esi">ESI level <i>*</i></label><select id="esi"><option value="">select</option><option value="1">1 Resuscitation</option><option value="2">2 Emergent</option><option value="3">3 Urgent</option><option value="4">4 Less urgent</option><option value="5">5 Non-urgent</option></select></div>
     </div>
-    <div class="row"><label>Chief-complaint group</label><select id="rfv"><option value="">not chosen</option></select></div>
+    <div class="fsec"><span class="num">2</span> Arrival</div>
+    <div class="row"><label for="rfv">Chief-complaint group</label><select id="rfv"><option value="">not chosen</option></select></div>
     <div class="grid2 row">
-      <label class="chk"><input type="checkbox" id="ambulance"> Arrived by ambulance</label>
-      <label class="chk"><input type="checkbox" id="injury"> Injury-related visit</label>
+      <label class="chk tick"><input type="checkbox" id="ambulance"> Arrived by ambulance</label>
+      <label class="chk tick"><input type="checkbox" id="injury"> Injury-related visit</label>
     </div>
+    <div class="fsec"><span class="num">3</span> Vital signs <span class="mute small">leave blank if not measured</span></div>
     <div class="grid3">
-      <div class="row"><label>Pulse /min</label><input type="number" id="pulse"></div>
-      <div class="row"><label>Resp /min</label><input type="number" id="resp"></div>
-      <div class="row"><label>SpO&#8322; %</label><input type="number" id="popct"></div>
-      <div class="row"><label>Systolic BP</label><input type="number" id="bpsys"></div>
-      <div class="row"><label>Diastolic BP</label><input type="number" id="bpdias"></div>
-      <div class="row"><label>Temp &deg;F</label><input type="number" id="temp" step="0.1"></div>
+      <div class="row"><label for="pulse">Pulse <small>/min</small></label><input type="number" id="pulse" placeholder="60-100"></div>
+      <div class="row"><label for="resp">Resp rate <small>/min</small></label><input type="number" id="resp" placeholder="12-20"></div>
+      <div class="row"><label for="popct">SpO&#8322; <small>%</small></label><input type="number" id="popct" placeholder="94-100"></div>
+      <div class="row"><label for="bpsys">Systolic BP <small>mmHg</small></label><input type="number" id="bpsys" placeholder="100-180"></div>
+      <div class="row"><label for="bpdias">Diastolic BP <small>mmHg</small></label><input type="number" id="bpdias" placeholder="60-90"></div>
+      <div class="row"><label for="temp">Temp <small>&deg;F</small></label><input type="number" id="temp" step="0.1" placeholder="97-100"></div>
+      <div class="row"><label for="pain">Pain <small>0-10</small></label><input type="number" id="pain" min="0" max="10" placeholder="0-10"></div>
     </div>
-    <div class="row" style="max-width:110px"><label>Pain 0&ndash;10</label><input type="number" id="pain" min="0" max="10"></div>
-    <div class="mute small">Leave unmeasured vitals blank. Arrival time is recorded automatically.</div>
+    <div id="vitalHint" aria-live="polite"></div>
+    <div class="mute small">Arrival time is recorded automatically. Values past a warning limit are outlined in amber.</div>
     <div id="rangeWarn"></div>
     <div class="btns"><button id="checkBtn" type="button">Check risk only</button><button id="addBtn" class="primary" type="button">Add to queue</button></div>
     <div id="out"></div>
@@ -94,7 +101,7 @@
   {% if area == 'ft' %}<div id="ftSlot"></div>{% endif %}
   <div class="card o2" id="mainCard"><h2>{{ 'Main ED queue (fast-track staff may take ESI 3-5 from here when fast track is empty)' if area == 'ft' else 'Waiting list' }} <span class="mute" id="count"></span></h2><div id="queue"></div>
     <div class="legend">
-      <span><span class="tag flag">ML FLAG</span> risk in the top 10% of ESI 3&ndash;5. It supports, never replaces, your judgement.</span>
+      <span><span class="tag flag">RISK FLAG</span> risk in the top 10% of ESI 3&ndash;5. It supports, never replaces, your judgement.</span>
       <span><span class="tag up">&#9650;2</span> places gained versus plain ESI order</span>
       <span><span class="tag quick">QUICK</span> likely sent home without blood tests or scans (fast-track candidate)</span>
       <span><span class="tbar"><i style="width:60%"></i></span> time waited against the target for that ESI level (<span id="tgtList"></span> min); red past target</span>
@@ -107,7 +114,7 @@
   <div class="card"><h2>Recently seen</h2><div id="seen" class="small"></div></div>
 </section>
 </main>
-<div class="site-foot">Thesis prototype. Risk flags support, and never replace, clinical judgement.</div>
+<div class="site-foot">RAPID-Q prototype, version 6. Risk flags support, and never replace, clinical judgement.</div>
 
 <dialog id="staffDlg"><form method="dialog" id="staffForm">
   <h3 style="margin:0 0 12px">Staffing on duty</h3>

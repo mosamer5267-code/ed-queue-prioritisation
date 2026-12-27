@@ -12,7 +12,7 @@
   <span class="sp"></span>
   <span class="small mute" id="updated"></span>
   <span class="pill">{{ user.full_name }} <span class="role {{ role }}">{{ 'head of ED' if role == 'head' else role }}</span></span>
-  <button class="small" id="themeBtn" title="Switch light / dark">Dark mode</button>
+  <button class="small" id="themeBtn" title="Change the colour theme">Theme</button>
   <a href="/logout"><button class="small">Sign out</button></a>
 </div>
 <div class="offline" id="offline" hidden>Connection to the server lost. Figures may be out of date; retrying every few seconds.</div>
@@ -40,7 +40,7 @@
   <div class="card"><h2>Not measured by this prototype</h2>
     <p class="small">Boarding (admitted patients waiting for a ward bed), bed occupancy, time-critical pathways (chest pain, stroke, sepsis) and 72-hour returns need data from the hospital information system. They are listed here so the gap is visible, not hidden.</p></div>
 </div>
-<div class="site-foot">Thesis prototype. Risk flags support, and never replace, clinical judgement. Refreshes every 15 seconds.</div>
+<div class="site-foot">RAPID-Q prototype, version 6. Risk flags support, and never replace, clinical judgement. Refreshes every 15 seconds.</div>
 
 <dialog id="staffDlg"><form method="dialog" id="staffForm">
   <h3 style="margin:0 0 12px">Staffing on duty</h3>

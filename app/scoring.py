@@ -1,4 +1,5 @@
-"""Loads the trained random forests and scores one patient."""
+"""RAPID-Q scoring module: loads the trained random forests and scores one patient.
+One module, two outputs: the risk flag and the QUICK label."""
 import json, os, sys
 import numpy as np
 import pandas as pd
@@ -31,24 +32,39 @@ def pct_of(ref, v):
     return float(np.searchsorted(ref, v, side="right") / len(ref) * 100)
 
 
+# Warning limits shown beside a score. They explain the flag to the nurse and are NOT the model's rule.
+# Sources (as cited in the thesis): ESI Implementation Handbook v4 (pulse, breathing rate, SpO2, pain),
+# SIRS criteria, Bone et al. 1992 (temperature), qSOFA, Seymour et al. 2016 (low systolic BP),
+# 2017 ACC/AHA guideline, Whelton et al. (hypertensive crisis), NEWS2, RCP 2017 (slow pulse, slow breathing).
+# Keys: gt = above, ge = at or above, lt = below, le = at or below.
+WARN = {
+    "pulse": {"gt": 100, "le": 50, "label": "pulse", "fmt": "{:.0f}", "src": "ESI handbook; NEWS2"},
+    "resp":  {"gt": 20, "le": 8, "label": "resp rate", "fmt": "{:.0f}", "src": "ESI handbook; NEWS2"},
+    "popct": {"lt": 92, "label": "SpO2", "fmt": "{:.0f}%", "src": "ESI handbook"},
+    "bpsys": {"le": 100, "gt": 180, "label": "systolic BP", "fmt": "{:.0f}", "src": "qSOFA; ACC/AHA"},
+    "temp":  {"ge": 100.4, "lt": 96.8, "label": "temp", "fmt": "{:g}F", "src": "SIRS criteria"},
+    "pain":  {"ge": 7, "label": "pain", "fmt": "{:.0f}/10", "src": "ESI handbook"},
+}
+WARN_SOURCES = "ESI handbook, SIRS, qSOFA, ACC/AHA and NEWS2"
+
+
+def beyond(key, x):
+    """True when value x is past a warning limit for this vital sign."""
+    w = WARN[key]
+    return (("gt" in w and x > w["gt"]) or ("ge" in w and x >= w["ge"]) or
+            ("lt" in w and x < w["lt"]) or ("le" in w and x <= w["le"]))
+
+
 def notable(f):
-    """Plain-language list of abnormal inputs (simple thresholds, NOT the model's reasoning)."""
+    """Plain-language list of inputs past the cited warning limits (NOT the model's reasoning)."""
     out = []
-
-    def g(k):
+    for k, w in WARN.items():
         try:
-            return float(f.get(k))
+            x = float(f.get(k))
         except (TypeError, ValueError):
-            return None
-
-    age, hr, rr, sbp, spo2, t, pain = g("age"), g("pulse"), g("resp"), g("bpsys"), g("popct"), g("temp"), g("pain")
-    if age is not None and age >= 65: out.append(f"age {int(age)}")
-    if hr is not None and (hr > 100 or hr < 50): out.append(f"pulse {int(hr)}")
-    if rr is not None and (rr > 22 or rr < 10): out.append(f"resp rate {int(rr)}")
-    if sbp is not None and (sbp < 100 or sbp > 180): out.append(f"systolic BP {int(sbp)}")
-    if spo2 is not None and spo2 < 92: out.append(f"SpO2 {int(spo2)}%")
-    if t is not None and (t >= 100.4 or t < 96.8): out.append(f"temp {t:g}F")
-    if pain is not None and pain >= 8: out.append(f"pain {int(pain)}/10")
+            continue
+        if x == x and beyond(k, x):
+            out.append(f"{w['label']} {w['fmt'].format(x)}")
     if str(f.get("ambulance", "")).lower() in ("1", "true", "yes", "on"): out.append("arrived by ambulance")
     return out
 

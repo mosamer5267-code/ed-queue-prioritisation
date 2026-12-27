@@ -17,17 +17,19 @@ async function api(url, method = 'GET', body) {
   return {ok: r.ok, data};
 }
 
+/* Three colour themes: Teal (default, light), Night (dark) and Sand (warm, light). */
+const THEMES = ['light', 'dark', 'sand'], THEME_NAME = {light: 'Teal', dark: 'Night', sand: 'Sand'};
 function currentTheme() {
   const t = document.documentElement.dataset.theme;
-  if (t) return t;
+  if (THEMES.includes(t)) return t;
   return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 function initTheme() {
   const b = $('themeBtn'); if (!b) return;
-  const label = () => { b.textContent = currentTheme() === 'dark' ? 'Light mode' : 'Dark mode'; };
+  const label = () => { const n = THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length]; b.textContent = `Theme: ${THEME_NAME[currentTheme()]}`; b.title = `Colour theme. Click for ${THEME_NAME[n]}.`; };
   label();
   b.onclick = () => {
-    const t = currentTheme() === 'dark' ? 'light' : 'dark';
+    const t = THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length];
     document.documentElement.dataset.theme = t;
     try { localStorage.setItem('theme', t); } catch (e) {}
     label();

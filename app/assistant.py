@@ -101,7 +101,7 @@ def t_patient_details(ctx, a):
 
 
 def t_explain_order(ctx, a):
-    a = a or {}; out = {"rule": ("ESI 1, then ESI 2, then ML-flagged ESI 3-5 (top 10% critical risk), then ESI 3, 4, 5; first come "
+    a = a or {}; out = {"rule": ("ESI 1, then ESI 2, then risk-flagged ESI 3-5 (top 10% critical risk), then ESI 3, 4, 5; first come "
                                   "first served within each group. Flags never move anyone above ESI 1-2.")}
     if ctx.state()["hospital"]["quick_mode"]:
         out["rule"] += (" Quick-first is ON: patients labelled QUICK go after flagged patients and before ordinary ESI 3-5, "
@@ -159,12 +159,12 @@ SCHEMAS = [
     ("explain_order", "Explain the queue rule and why one or two patients are where they are.", {"code": CODE, "other_code": CODE}),
     ("who_is_next", "The next patient a free doctor will get, with the reason.", {}),
     ("ed_overview", "Shift KPIs: door-to-doctor median and 90th percentile, left without being seen, flags, recent arrivals vs capacity.", {}),
-    ("model_info", "What the ML flag and the QUICK label mean and how accurate they were on held-out data.", {}),
+    ("model_info", "What the scoring module's risk flag and QUICK label mean and how accurate they were on held-out data.", {}),
     ("my_status", "The signed-in user's role, current patient and whether automatic call-next is on.", {}),
     ("call_next_patient", "PROPOSE giving the next patient in queue order to the signed-in doctor (needs user confirmation).", {}),
     ("finish_my_patient", "PROPOSE finishing the signed-in doctor's current consultation (needs user confirmation).", {}),
-    ("accept_flag", "PROPOSE accepting a patient's ML flag (needs user confirmation).", {"code": CODE}),
-    ("dismiss_flag", "PROPOSE dismissing a patient's ML flag (needs user confirmation).", {"code": CODE}),
+    ("accept_flag", "PROPOSE accepting a patient's risk flag (needs user confirmation).", {"code": CODE}),
+    ("dismiss_flag", "PROPOSE dismissing a patient's risk flag (needs user confirmation).", {"code": CODE}),
     ("mark_left", "PROPOSE recording that a waiting patient left without being seen (needs user confirmation).", {"code": CODE}),
     ("set_auto_next", "PROPOSE switching automatic call-next on or off for the signed-in doctor (needs user confirmation).",
      {"on": {"type": "boolean"}}),
@@ -192,21 +192,21 @@ def describe_action(ctx, name, a):
         return f"Finish your consultation with {m['code']}." if m else "Finish your consultation (you have no patient now)."
     if name == "set_auto_next": return f"Switch automatic call-next {'ON' if a.get('on') else 'OFF'} for you."
     code = str(a.get("code", "?")).upper()
-    return {"accept_flag": f"Accept the ML flag on {code}.", "dismiss_flag": f"Dismiss the ML flag on {code}.",
+    return {"accept_flag": f"Accept the risk flag on {code}.", "dismiss_flag": f"Dismiss the risk flag on {code}.",
             "mark_left": f"Record {code} as left without being seen."}.get(name, name)
 
 
 # ------------------------------------------------------------------ Claude mode
 SYSTEM = """You are the ED Queue Assistant inside an emergency department queue app (a university thesis prototype).
 You help {role}s with operational questions and tasks: who is waiting, why patients are in their order, waits, KPIs,
-the ML flag and QUICK label, and queue actions. Use the tools to get facts; never invent numbers or patient codes.
+the scoring module's risk flag and QUICK label, and queue actions. Use the tools to get facts; never invent numbers or patient codes.
 Rules:
 - You do not give diagnosis, treatment, investigation or dosing advice. If asked, say so in one sentence and point to
   clinical judgement, local protocols or a senior colleague. You may report triage data shown in the app.
 - Actions (call next, finish, accept/dismiss flag, mark left, automatic call-next) are only PROPOSED by calling the tool;
   the user must press Confirm. Never say an action has happened. Propose at most one action per reply.
 - Refer to patients only by code (ED-0012).
-- The ML flag and QUICK label are estimates from US national survey data, not validated here; a flag means "look again".
+- The risk flag and QUICK label (the two outputs of the RAPID-Q scoring module) are estimates from US national survey data, not validated here; a flag means "look again".
 - Wait estimates use assumed average consultation times.
 - Be brief: a doctor reads this between patients. Lead with the answer; use short lists only when listing patients."""
 
@@ -297,7 +297,7 @@ def rule_answer(ctx, msgs):
         extra = f"position {d['position']}, waited {d['waited_min']} min. {d['why_here']}" if d["status"] == "waiting" else \
                 f"in consultation {d['in_consultation_min']} min with {d.get('doctor')}."
         return say(f"**{code}** ESI {d['esi']}, {float(d['age'] or 0):.0f}{d['sex'] or ''}, {v}. "
-                   f"{'ML FLAG. ' if d['ml_flag'] and d['ml_flag'] != 'dismissed' else ''}{'QUICK. ' if d['quick'] else ''}{extra}")
+                   f"{'RISK FLAG. ' if d['ml_flag'] and d['ml_flag'] != 'dismissed' else ''}{'QUICK. ' if d['quick'] else ''}{extra}")
     if re.search(r"who('?s| is)? next|next in (line|queue)|^next\??$", lo):
         n = t_who_is_next(ctx, {})
         return say(f"Next: **{n['code']}** ESI {n['esi']}, waited {n['waited_min']} min. {n['why_here']}" if "code" in n else n["message"])
@@ -309,7 +309,7 @@ def rule_answer(ctx, msgs):
         r = t_list_waiting(ctx, {"filter": "quick", "limit": 10}); return say(f"{r['count']} labelled QUICK (likely home without blood tests or scans):\n" + _fmt_rows(r["patients"]))
     if re.search(r"accura|how good|how well|auroc|reliab|model|what does .*flag mean|what is (the|a) flag", lo):
         m = t_model_info(ctx, {}); f = m["ml_flag"]; q = m["quick_label"]
-        return say(f"**ML flag**: caught {f['share_of_critical_esi3to5_caught_2022']:.0%} of critical ESI 3-5 patients in 2022 test data; "
+        return say(f"**Risk flag**: caught {f['share_of_critical_esi3to5_caught_2022']:.0%} of critical ESI 3-5 patients in 2022 test data; "
                    f"{f['precision']:.0%} of flagged turned out critical (a flag means look again). "
                    f"**QUICK**: {q['precision_esi3to5']:.0%} of labelled ESI 3-5 patients really went home without blood tests or scans. "
                    "US survey data, not validated here.")
